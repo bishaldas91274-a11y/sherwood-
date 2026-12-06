@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frozen Bottle - Tata Sherwood | Live Roster & Sales Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+    .excel-grid th, .excel-grid td { border: 1px solid #cbd5e1; }
+    .excel-grid th { background-color: #1e3a8a; color: #ffffff; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .excel-cell-select { width: 100%; height: 100%; border: none; background: transparent; font-weight: 600; font-size: 0.8rem; cursor: pointer; text-align: center; outline: none; padding: 6px 4px; }
+    .shift-Morning { background-color: #dcfce7; color: #166534; }
+    .shift-Evening { background-color: #dbeafe; color: #1e40af; }
+    .shift-Night { background-color: #f3e8ff; color: #6b21a8; }
+    .shift-FullDay { background-color: #fef9c3; color: #854d0e; }
+    .shift-WeekOff { background-color: #fee2e2; color: #991b1b; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    .live-dot { animation: pulseDot 1.6s infinite ease-in-out; }
+    @media print {
+      body * { visibility: hidden; }
+      #printableQrArea, #printableQrArea * { visibility: visible; }
+      #printableQrArea { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: white; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 pb-20 md:pb-8">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-blue-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-white/15 p-2 rounded-lg">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base md:text-lg font-bold leading-tight">Frozen Bottle - Tata Sherwood</h1>
+          <div class="flex items-center gap-1.5 text-xs text-blue-200">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 live-dot inline-block"></span>
+            <span id="liveStatusText">Firebase Cloud Live Sync</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Actions (Hidden in locked Staff QR mode) -->
+      <div id="topHeaderActions" class="flex items-center gap-2">
+        <button type="button" onclick="openScannerModal()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs md:text-sm font-medium px-3 py-2 rounded-lg flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <span>Scan QR</span>
+        </button>
+
+        <button type="button" id="noticeQrBtn" onclick="openNoticeQrModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs md:text-sm font-medium px-3 py-2 rounded-lg hidden sm:flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Notice QR</span>
+        </button>
+
+        <button type="button" id="modeToggleBtn" onclick="handleManagerAccess()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs md:text-sm font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="modeToggleLabel">Manager Login</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Notification Banner -->
+  <div id="toastBanner" class="hidden fixed top-16 right-4 z-50 bg-emerald-600 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-all">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Roster updated live!</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 pt-5 flex-1">
+
+    <!-- Top Info Bar -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span id="viewBadge" class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 mb-1">Staff View (Read-Only)</span>
+        <h2 class="text-lg font-bold text-slate-900" id="headerWeekTitle">Frozen Bottle - Tata Sherwood &bull; Duty Roster &amp; Monthly Sales</h2>
+        <p class="text-xs text-slate-500">
+          Last Updated: <span id="lastUpdatedTimestamp" class="font-semibold text-slate-700">Just now</span>
+          &bull; Cloud: <span id="syncModeLabel" class="font-semibold text-indigo-700">Firebase Realtime DB Connected</span>
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="manualRefreshLive()" class="text-xs font-semibold border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg px-3 py-1.5 transition cursor-pointer">
+          Refresh Live
+        </button>
+        <label class="text-xs font-medium text-slate-600">Filter Staff:</label>
+        <select id="staffFilterSelect" onchange="renderAll()" class="text-xs md:text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="ALL">All Staff Members</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ==================== STAFF VIEW ==================== -->
+    <section id="staffViewSection" class="space-y-6">
+      <!-- Duty Roster Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+          <div class="flex items-center gap-2">
+            <h3 class="font-bold text-slate-800 text-base">Live Duty Roster</h3>
+            <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">LIVE</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+            <span class="px-2 py-0.5 rounded shift-Morning">Morning</span>
+            <span class="px-2 py-0.5 rounded shift-Evening">Evening</span>
+            <span class="px-2 py-0.5 rounded shift-Night">Night</span>
+            <span class="px-2 py-0.5 rounded shift-FullDay">Full Day</span>
+            <span class="px-2 py-0.5 rounded shift-WeekOff">Week Off</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse excel-grid text-sm">
+            <thead>
+              <tr>
+                <th class="py-2.5 px-3 min-w-[140px]">Staff Name</th>
+                <th class="py-2.5 px-3 min-w-[100px]">Role</th>
+                <th class="py-2.5 px-2 text-center min-w-[95px]">Mon</th>
+                <th class="py-2.5 px-2 text-center min-w-[95px]">Tue</th>
+                <th class="py-2.5 px-2 text-center min-w-[95px]">Wed</th>
+                <th class="py-2.5 px-2 text-center min-w-[95px]">Thu</th>
+                <th class="py-2.5 px-2 text-center min-w-[95px]">Fri</th>
+                <th class="py-2.5 px-2 text-center min-w-[95px]">Sat</th>
+                <th class="py-2.5 px-2 text-center min-w-[95px]">Sun</th>
+              </tr>
+            </thead>
+            <tbody id="staffRosterBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Monthly Sales Report Card (Staff View) -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base">Monthly Sales Performance</h3>
+            <p class="text-xs text-slate-500">Live progress against monthly store target</p>
+          </div>
+          <span id="staffTargetPercentBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800">0% Achieved</span>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-xs font-medium text-slate-500">Total Net Sales</p>
+            <p id="staffTotalSales" class="text-xl font-bold text-slate-900 mt-0.5">Rs 0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-xs font-medium text-slate-500">Monthly Target</p>
+            <p id="staffMonthlyTarget" class="text-xl font-bold text-blue-700 mt-0.5">Rs 0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-xs font-medium text-slate-500">Remaining to Target</p>
+            <p id="staffRemainingTarget" class="text-xl font-bold text-amber-600 mt-0.5">Rs 0</p>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden mb-5">
+          <div id="staffSalesProgressBar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Daily Sales Breakdown Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse excel-grid text-xs md:text-sm">
+            <thead>
+              <tr>
+                <th class="py-2 px-3">Date</th>
+                <th class="py-2 px-3 text-right">Cash Sales</th>
+                <th class="py-2 px-3 text-right">Online / Card</th>
+                <th class="py-2 px-3 text-right">Expenses</th>
+                <th class="py-2 px-3 text-right">Net Total</th>
+              </tr>
+            </thead>
+            <tbody id="staffSalesBody"></tbody>
+            <tfoot id="staffSalesFooter" class="bg-slate-100 font-bold text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MANAGER EXCEL PANEL ==================== -->
+    <section id="managerViewSection" class="hidden space-y-6">
+      <!-- Manager Security & Quick Controls (Change PIN first) -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="bg-amber-500 text-white p-2 rounded-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-sm">Manager Excel Workspace (Unlocked)</h3>
+            <p class="text-xs text-slate-600">Changes automatically sync to Firebase Cloud for all staff devices &amp; QR scans.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openChangePinModal()" class="bg-blue-800 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm cursor-pointer">
+            Change PIN
+          </button>
+          <button type="button" onclick="exportToExcelCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download Excel (.CSV)</span>
+          </button>
+          <button type="button" onclick="lockManagerMode()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer">
+            Lock &amp; Exit
+          </button>
+        </div>
+      </div>
+
+      <!-- Manager Excel Duty Roster Sheet -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base">1. Duty Roster Spreadsheet (Click cells to edit)</h3>
+            <p class="text-xs text-slate-500">Select shift from dropdown; color codes &amp; live staff view update automatically.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="addStaffRow()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              + Add Staff Row
+            </button>
+            <button type="button" onclick="publishLiveNow()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              Publish Live
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse excel-grid text-sm">
+            <thead>
+              <tr>
+                <th class="py-2.5 px-3 min-w-[150px]">Staff Name</th>
+                <th class="py-2.5 px-3 min-w-[110px]">Role</th>
+                <th class="py-2.5 px-2 text-center min-w-[105px]">Mon</th>
+                <th class="py-2.5 px-2 text-center min-w-[105px]">Tue</th>
+                <th class="py-2.5 px-2 text-center min-w-[105px]">Wed</th>
+                <th class="py-2.5 px-2 text-center min-w-[105px]">Thu</th>
+                <th class="py-2.5 px-2 text-center min-w-[105px]">Fri</th>
+                <th class="py-2.5 px-2 text-center min-w-[105px]">Sat</th>
+                <th class="py-2.5 px-2 text-center min-w-[105px]">Sun</th>
+                <th class="py-2.5 px-2 text-center min-w-[65px]">Action</th>
+              </tr>
+            </thead>
+            <tbody id="managerRosterBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manager Excel Monthly Sales Sheet -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base">2. Monthly Sales Spreadsheet (Auto-Calculating)</h3>
+            <p class="text-xs text-slate-500">Enter Cash, Online/Card, and Expenses — Net Total &amp; Target % auto-calculate.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-semibold text-slate-700">Monthly Target (Rs):</label>
+            <input type="number" id="managerTargetInput" onchange="updateMonthlyTarget(this.value)" class="w-32 text-xs font-bold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800" />
+            <button type="button" onclick="addSalesRow()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              + Add Date Row
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse excel-grid text-xs md:text-sm">
+            <thead>
+              <tr>
+                <th class="py-2.5 px-3 min-w-[120px]">Date</th>
+                <th class="py-2.5 px-3 text-right min-w-[115px]">Cash Sales (Rs)</th>
+                <th class="py-2.5 px-3 text-right min-w-[125px]">Online / Card (Rs)</th>
+                <th class="py-2.5 px-3 text-right min-w-[115px]">Expenses (Rs)</th>
+                <th class="py-2.5 px-3 text-right min-w-[125px]">Net Total (Auto)</th>
+                <th class="py-2.5 px-2 text-center min-w-[65px]">Action</th>
+              </tr>
+            </thead>
+            <tbody id="managerSalesBody"></tbody>
+            <tfoot id="managerSalesFooter" class="bg-slate-100 font-bold text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Bar (Hidden in locked Staff QR mode) -->
+  <nav id="mobileBottomNav" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around items-center py-2 z-30 md:hidden shadow-lg">
+    <button type="button" onclick="switchToStaffView()" class="flex flex-col items-center text-xs font-semibold text-blue-800 cursor-pointer">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+      <span>Roster</span>
+    </button>
+    <button type="button" onclick="openScannerModal()" class="flex flex-col items-center text-xs font-bold text-white bg-blue-700 px-4 py-1.5 rounded-full shadow cursor-pointer">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+      </svg>
+      <span>Scan QR</span>
+    </button>
+    <button type="button" id="mobileNoticeQrBtn" onclick="openNoticeQrModal()" class="flex flex-col items-center text-xs font-semibold text-slate-600 cursor-pointer">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+      </svg>
+      <span>Notice QR</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: MANAGER PIN LOGIN ==================== -->
+  <div id="pinModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Manager Security Lock</h3>
+        <button type="button" onclick="closePinModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Enter the Manager PIN to unlock the Excel Duty Roster &amp; Sales editor. (Default PIN: <strong class="text-slate-700">1234</strong>)</p>
+      <input type="password" id="pinInput" maxlength="8" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyPin()" class="w-full text-center tracking-widest text-xl font-bold border border-slate-300 rounded-xl py-2.5 px-4 mb-2 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+      <p id="pinErrorMsg" class="hidden text-xs text-red-600 font-semibold mb-3 text-center">Incorrect PIN. Access denied.</p>
+      <div class="flex gap-2 mt-3">
+        <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+        <button type="button" onclick="verifyPin()" class="flex-1 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">Unlock Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CHANGE MANAGER PIN ==================== -->
+  <div id="changePinModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Change Manager PIN</h3>
+      <p class="text-xs text-slate-500 mb-4">Set a new 4 to 8 digit security PIN so unauthorized staff cannot edit the roster or sales.</p>
+      <input type="password" id="newPinInput" maxlength="8" placeholder="New PIN (min 4 digits)" onkeydown="if(event.key==='Enter') saveNewPin()" class="w-full text-center tracking-widest text-lg font-bold border border-slate-300 rounded-xl py-2.5 px-4 mb-3 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+      <div class="flex gap-2">
+        <button type="button" onclick="document.getElementById('changePinModal').classList.add('hidden')" class="flex-1 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>
+        <button type="button" onclick="saveNewPin()" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">Save PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: BUILT-IN QR SCANNER ==================== -->
+  <div id="scannerModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900">Scan Duty Roster QR Code</h3>
+        <button type="button" onclick="closeScannerModal()" class="text-slate-500 hover:text-slate-800 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">Point your phone camera at the notice board QR code to open the Staff Live Duty Roster &amp; Sales Report.</p>
+      <div id="qrReaderBox" class="w-full rounded-xl overflow-hidden bg-slate-950 min-h-[240px] flex items-center justify-center text-white text-xs"></div>
+      <div id="scanResultBox" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium"></div>
+      <div class="mt-4 flex justify-between items-center gap-2">
+        <button type="button" onclick="simulateQrScan()" class="text-xs font-semibold text-blue-700 hover:underline cursor-pointer">Simulate Live QR Scan</button>
+        <button type="button" onclick="closeScannerModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold cursor-pointer">Close Scanner</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: PRINTABLE NOTICE BOARD QR ==================== -->
+  <div id="noticeQrModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-bold text-slate-900">Notice Board Staff QR</h3>
+        <button type="button" onclick="document.getElementById('noticeQrModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">When staff scan this QR code, they see only the Staff Duty Roster &amp; Sales Report (no Manager controls).</p>
+      <div id="printableQrArea" class="border-2 border-dashed border-slate-300 rounded-2xl p-5 flex flex-col items-center justify-center bg-slate-50 mb-4">
+        <p class="text-sm font-bold text-blue-900 uppercase tracking-wide mb-1">Frozen Bottle - Tata Sherwood</p>
+        <p class="text-[11px] text-slate-500 mb-3">Staff View: Live Duty Roster &amp; Sales</p>
+        <div id="qrcodeCanvas" class="bg-white p-3 rounded-xl shadow-sm"></div>
+        <p class="text-[11px] font-semibold text-emerald-700 mt-3">Staff-Only Live View</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Print QR Poster</button>
+        <button type="button" onclick="document.getElementById('noticeQrModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_ENDPOINT = 'https://tata-sherwood-default-rtdb.firebaseio.com/frozen_bottle_tata_sherwood.json';
+    const STORAGE_KEY = 'frozen_bottle_tata_sherwood_v5';
+    const PIN_KEY = 'frozen_bottle_tata_sherwood_pin_v5';
+    const SHIFT_OPTIONS = ['Morning', 'Evening', 'Night', 'Full Day', 'Week Off'];
+    const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+    let isManagerUnlocked = false;
+    let isStaffQrOnlyMode = false;
+    let html5QrScanner = null;
+    let eventSourceRef = null;
+
+    function checkStaffQrUrlParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('view') === 'staff') {
+          isStaffQrOnlyMode = true;
+          isManagerUnlocked = false;
+        }
+      } catch (_) {}
+    }
+
+    function applyStaffQrOnlyRestrictions() {
+      if (!isStaffQrOnlyMode) return;
+      document.getElementById('topHeaderActions').classList.add('hidden');
+      document.getElementById('mobileBottomNav').classList.add('hidden');
+      document.getElementById('managerViewSection').classList.add('hidden');
+      document.getElementById('staffViewSection').classList.remove('hidden');
+      document.getElementById('viewBadge').textContent = 'Staff QR View (Roster & Sales Only)';
+      document.getElementById('viewBadge').className = 'inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 mb-1';
+    }
+
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('frozen_bottle_tata_sherwood_sync_v5') : null;
+    if (syncChannel) {
+      syncChannel.onmessage = (event) => {
+        if (event.data && event.data.type === 'DATA_UPDATED') {
+          appData = normalizeData(loadLocalData());
+          renderAll();
+          showToast('Live update received from Manager!');
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        appData = normalizeData(loadLocalData());
+        renderAll();
+        showToast('Roster & Sales synced live!');
+      }
+    });
+
+    const defaultData = {
+      lastUpdated: new Date().toLocaleString(),
+      monthlyTarget: 150000,
+      roster: [
+        { id: 1, name: 'Alex Morgan', role: 'Supervisor', mon: 'Morning', tue: 'Morning', wed: 'Full Day', thu: 'Morning', fri: 'Week Off', sat: 'Morning', sun: 'Morning' },
+        { id: 2, name: 'Sarah Jenkins', role: 'Cashier', mon: 'Evening', tue: 'Evening', wed: 'Evening', thu: 'Week Off', fri: 'Evening', sat: 'Full Day', sun: 'Evening' },
+        { id: 3, name: 'David Kim', role: 'Sales Assoc.', mon: 'Morning', tue: 'Week Off', wed: 'Morning', thu: 'Evening', fri: 'Morning', sat: 'Evening', sun: 'Full Day' },
+        { id: 4, name: 'Priya Patel', role: 'Inventory', mon: 'Week Off', tue: 'Full Day', wed: 'Morning', thu: 'Morning', fri: 'Evening', sat: 'Night', sun: 'Night' },
+        { id: 5, name: 'Daniel Brooks', role: 'Support', mon: 'Night', tue: 'Night', wed: 'Week Off', thu: 'Night', fri: 'Full Day', sat: 'Morning', sun: 'Week Off' }
+      ],
+      sales: [
+        { id: 101, date: '2026-12-01', cash: 4200, online: 6800, expenses: 450 },
+        { id: 102, date: '2026-12-02', cash: 3950, online: 7100, expenses: 380 },
+        { id: 103, date: '2026-12-03', cash: 5100, online: 8200, expenses: 520 },
+        { id: 104, date: '2026-12-04', cash: 4800, online: 7900, expenses: 410 },
+        { id: 105, date: '2026-12-05', cash: 5600, online: 9400, expenses: 600 }
+      ]
+    };
+
+    function normalizeData(rawObj) {
+      const base = JSON.parse(JSON.stringify(defaultData));
+      if (!rawObj || typeof rawObj !== 'object') return base;
+      const rosterArr = Array.isArray(rawObj.roster)
+        ? rawObj.roster.filter(Boolean).map((r, i) => ({
+            id: r.id || (i + 1),
+            name: r.name || 'Staff Member',
+            role: r.role || 'Staff',
+            mon: r.mon || 'Morning',
+            tue: r.tue || 'Morning',
+            wed: r.wed || 'Morning',
+            thu: r.thu || 'Morning',
+            fri: r.fri || 'Morning',
+            sat: r.sat || 'Week Off',
+            sun: r.sun || 'Week Off'
+          }))
+        : base.roster;
+
+      const salesArr = Array.isArray(rawObj.sales)
+        ? rawObj.sales.filter(Boolean).map((s, i) => ({
+            id: s.id || (100 + i),
+            date: s.date || new Date().toISOString().split('T')[0],
+            cash: Number(s.cash) || 0,
+            online: Number(s.online) || 0,
+            expenses: Number(s.expenses) || 0
+          }))
+        : base.sales;
+
+      return {
+        lastUpdated: rawObj.lastUpdated || new Date().toLocaleString(),
+        monthlyTarget: Number(rawObj.monthlyTarget) || base.monthlyTarget,
+        roster: rosterArr.length ? rosterArr : base.roster,
+        sales: salesArr.length ? salesArr : base.sales
+      };
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeData(JSON.parse(raw));
+      } catch (e) {}
+      return normalizeData(defaultData);
+    }
+
+    let appData = loadLocalData();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+
+    async function pushToFirebase(dataObj) {
+      try {
+        const res = await fetch(FIREBASE_DB_ENDPOINT, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dataObj)
+        });
+        if (!res.ok) {
+          updateSyncStatusUI(false, 'Firebase Rule / Permission Check Needed');
+          return false;
+        }
+        updateSyncStatusUI(true, 'Firebase Cloud Live Sync');
+        return true;
+      } catch (err) {
+        updateSyncStatusUI(false, 'Offline / Local Live Mode');
+        return false;
+      }
+    }
+
+    async function pullFromFirebase(silent = true) {
+      try {
+        const res = await fetch(FIREBASE_DB_ENDPOINT + '?_t=' + Date.now());
+        if (!res.ok) {
+          updateSyncStatusUI(false, 'Firebase Rule / Permission Check Needed');
+          return false;
+        }
+        const remote = await res.json();
+        updateSyncStatusUI(true, 'Firebase Cloud Live Sync');
+        if (remote && Array.isArray(remote.roster) && Array.isArray(remote.sales)) {
+          const normalized = normalizeData(remote);
+          const changed = normalized.lastUpdated !== appData.lastUpdated;
+          appData = normalized;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          renderAll();
+          if (!silent || changed) {
+            showToast('Live update synced from Firebase Cloud!');
+          }
+          return true;
+        } else if (remote === null) {
+          await pushToFirebase(appData);
+          return true;
+        }
+      } catch (err) {
+        updateSyncStatusUI(false, 'Offline / Local Live Mode');
+        if (!silent) showToast('Showing latest saved local data.');
+      }
+      return false;
+    }
+
+    function updateSyncStatusUI(online, text) {
+      const dot = document.getElementById('syncDot');
+      const status = document.getElementById('liveStatusText');
+      const modeLabel = document.getElementById('syncModeLabel');
+      if (online) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot inline-block';
+        status.textContent = text;
+        modeLabel.textContent = 'Firebase Realtime DB Connected';
+        modeLabel.className = 'font-semibold text-indigo-700';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+        status.textContent = text;
+        modeLabel.textContent = 'Local Live Fallback';
+        modeLabel.className = 'font-semibold text-amber-700';
+      }
+    }
+
+    function startRealtimeStream() {
+      try {
+        if (eventSourceRef) eventSourceRef.close();
+        eventSourceRef = new EventSource(FIREBASE_DB_ENDPOINT);
+        eventSourceRef.addEventListener('put', (e) => {
+          try {
+            const payload = JSON.parse(e.data);
+            if (payload && payload.data && Array.isArray(payload.data.roster) && Array.isArray(payload.data.sales)) {
+              const normalized = normalizeData(payload.data);
+              if (normalized.lastUpdated !== appData.lastUpdated) {
+                appData = normalized;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                renderAll();
+                showToast('Live update received from Firebase!');
+              }
+            }
+          } catch (_) {}
+        });
+      } catch (_) {}
+    }
+
+    function saveData(notifyMessage = 'Saved & published live!') {
+      appData.lastUpdated = new Date().toLocaleString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (syncChannel) {
+        syncChannel.postMessage({ type: 'DATA_UPDATED', timestamp: appData.lastUpdated });
+      }
+      pushToFirebase(appData);
+      renderAll();
+      if (notifyMessage) showToast(notifyMessage);
+    }
+
+    async function manualRefreshLive() {
+      const pulled = await pullFromFirebase(false);
+      if (!pulled) {
+        appData = loadLocalData();
+        renderAll();
+        showToast('Refreshed latest local data!');
+      }
+    }
+
+    setInterval(() => {
+      pullFromFirebase(true);
+    }, 6000);
+
+    function getShiftClass(shift) {
+      return 'shift-' + String(shift || 'Morning').replace(/\s+/g, '');
+    }
+
+    function formatCurrency(num) {
+      return 'Rs ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3000);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      document.getElementById('lastUpdatedTimestamp').textContent = appData.lastUpdated;
+      updateStaffFilterDropdown();
+      renderStaffRoster();
+      renderStaffSales();
+      if (isManagerUnlocked && !isStaffQrOnlyMode) {
+        renderManagerRoster();
+        renderManagerSales();
+      }
+      applyStaffQrOnlyRestrictions();
+    }
+
+    function updateStaffFilterDropdown() {
+      const select = document.getElementById('staffFilterSelect');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="ALL">All Staff Members</option>';
+      appData.roster.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.name;
+        opt.textContent = `${s.name} (${s.role})`;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderStaffRoster() {
+      const tbody = document.getElementById('staffRosterBody');
+      const filter = document.getElementById('staffFilterSelect').value;
+      tbody.innerHTML = '';
+
+      const rows = filter === 'ALL' ? appData.roster : appData.roster.filter(r => r.name === filter);
+      rows.forEach(staff => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        let cellsHtml = `
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(staff.name)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(staff.role)}</td>
+        `;
+        DAYS.forEach(d => {
+          const val = staff[d] || 'Morning';
+          cellsHtml += `<td class="py-2 px-2 text-center font-semibold text-xs ${getShiftClass(val)}">${escapeHtml(val)}</td>`;
+        });
+        tr.innerHTML = cellsHtml;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderStaffSales() {
+      const tbody = document.getElementById('staffSalesBody');
+      const tfoot = document.getElementById('staffSalesFooter');
+      tbody.innerHTML = '';
+
+      let totalCash = 0, totalOnline = 0, totalExp = 0, totalNet = 0;
+
+      appData.sales.forEach(row => {
+        const cash = Number(row.cash) || 0;
+        const online = Number(row.online) || 0;
+        const exp = Number(row.expenses) || 0;
+        const net = (cash + online) - exp;
+
+        totalCash += cash;
+        totalOnline += online;
+        totalExp += exp;
+        totalNet += net;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-medium text-slate-700">${escapeHtml(row.date)}</td>
+          <td class="py-2 px-3 text-right">${formatCurrency(cash)}</td>
+          <td class="py-2 px-3 text-right">${formatCurrency(online)}</td>
+          <td class="py-2 px-3 text-right text-red-600">-${formatCurrency(exp)}</td>
+          <td class="py-2 px-3 text-right font-bold text-slate-900">${formatCurrency(net)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-2.5 px-3">MONTHLY TOTAL</td>
+          <td class="py-2.5 px-3 text-right">${formatCurrency(totalCash)}</td>
+          <td class="py-2.5 px-3 text-right">${formatCurrency(totalOnline)}</td>
+          <td class="py-2.5 px-3 text-right text-red-700">-${formatCurrency(totalExp)}</td>
+          <td class="py-2.5 px-3 text-right text-blue-900">${formatCurrency(totalNet)}</td>
+        </tr>
+      `;
+
+      const target = Number(appData.monthlyTarget) || 1;
+      const pct = Math.min(100, Math.round((totalNet / target) * 100));
+      const remaining = Math.max(0, target - totalNet);
+
+      document.getElementById('staffTotalSales').textContent = formatCurrency(totalNet);
+      document.getElementById('staffMonthlyTarget').textContent = formatCurrency(target);
+      document.getElementById('staffRemainingTarget').textContent = formatCurrency(remaining);
+      document.getElementById('staffTargetPercentBadge').textContent = `${pct}% Achieved`;
+      document.getElementById('staffSalesProgressBar').style.width = `${pct}%`;
+    }
+
+    // ==================== MANAGER EXCEL EDITORS ====================
+    function renderManagerRoster() {
+      const tbody = document.getElementById('managerRosterBody');
+      tbody.innerHTML = '';
+
+      appData.roster.forEach((staff, idx) => {
+        const tr = document.createElement('tr');
+        let html = `
+          <td class="p-1.5 bg-white">
+            <input type="text" value="${escapeHtml(staff.name)}" onchange="updateStaffField(${idx}, 'name', this.value)" class="w-full px-2 py-1 text-xs md:text-sm font-semibold text-slate-900 border border-transparent focus:border-blue-500 rounded outline-none" />
+          </td>
+          <td class="p-1.5 bg-white">
+            <input type="text" value="${escapeHtml(staff.role)}" onchange="updateStaffField(${idx}, 'role', this.value)" class="w-full px-2 py-1 text-xs text-slate-700 border border-transparent focus:border-blue-500 rounded outline-none" />
+          </td>
+        `;
+        DAYS.forEach(d => {
+          const current = staff[d] || 'Morning';
+          const options = SHIFT_OPTIONS.map(opt => `<option value="${opt}" ${opt === current ? 'selected' : ''}>${opt}</option>`).join('');
+          html += `
+            <td class="p-0 ${getShiftClass(current)}">
+              <select onchange="updateStaffField(${idx}, '${d}', this.value)" class="excel-cell-select ${getShiftClass(current)}">
+                ${options}
+              </select>
+            </td>
+          `;
+        });
+        html += `
+          <td class="p-1.5 text-center bg-white">
+            <button type="button" onclick="deleteStaffRow(${idx})" title="Delete Row" class="text-red-600 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold cursor-pointer">Delete</button>
+          </td>
+        `;
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateStaffField(index, field, value) {
+      appData.roster[index][field] = value;
+      saveData('Roster updated live!');
+    }
+
+    function addStaffRow() {
+      appData.roster.push({
+        id: Date.now(),
+        name: 'New Staff',
+        role: 'Associate',
+        mon: 'Morning', tue: 'Morning', wed: 'Morning', thu: 'Morning', fri: 'Morning', sat: 'Week Off', sun: 'Week Off'
+      });
+      saveData('New staff row added!');
+    }
+
+    function deleteStaffRow(index) {
+      if (appData.roster.length <= 1) {
+        showToast('At least one staff row must remain.');
+        return;
+      }
+      appData.roster.splice(index, 1);
+      saveData('Staff row removed!');
+    }
+
+    function renderManagerSales() {
+      document.getElementById('managerTargetInput').value = appData.monthlyTarget;
+      const tbody = document.getElementById('managerSalesBody');
+      const tfoot = document.getElementById('managerSalesFooter');
+      tbody.innerHTML = '';
+
+      let totalCash = 0, totalOnline = 0, totalExp = 0, totalNet = 0;
+
+      appData.sales.forEach((row, idx) => {
+        const cash = Number(row.cash) || 0;
+        const online = Number(row.online) || 0;
+        const exp = Number(row.expenses) || 0;
+        const net = (cash + online) - exp;
+
+        totalCash += cash;
+        totalOnline += online;
+        totalExp += exp;
+        totalNet += net;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-1.5 bg-white">
+            <input type="date" value="${escapeHtml(row.date)}" onchange="updateSalesField(${idx}, 'date', this.value)" class="w-full px-2 py-1 text-xs font-medium text-slate-800 border border-transparent focus:border-blue-500 rounded outline-none" />
+          </td>
+          <td class="p-1.5 bg-white">
+            <input type="number" value="${cash}" onchange="updateSalesField(${idx}, 'cash', this.value)" class="w-full px-2 py-1 text-right text-xs md:text-sm font-medium text-slate-900 border border-transparent focus:border-blue-500 rounded outline-none" />
+          </td>
+          <td class="p-1.5 bg-white">
+            <input type="number" value="${online}" onchange="updateSalesField(${idx}, 'online', this.value)" class="w-full px-2 py-1 text-right text-xs md:text-sm font-medium text-slate-900 border border-transparent focus:border-blue-500 rounded outline-none" />
+          </td>
+          <td class="p-1.5 bg-white">
+            <input type="number" value="${exp}" onchange="updateSalesField(${idx}, 'expenses', this.value)" class="w-full px-2 py-1 text-right text-xs md:text-sm font-medium text-red-600 border border-transparent focus:border-blue-500 rounded outline-none" />
+          </td>
+          <td class="py-2 px-3 text-right font-bold bg-slate-50 text-slate-900">${formatCurrency(net)}</td>
+          <td class="p-1.5 text-center bg-white">
+            <button type="button" onclick="deleteSalesRow(${idx})" class="text-red-600 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold cursor-pointer">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-2.5 px-3">SUM TOTAL</td>
+          <td class="py-2.5 px-3 text-right">${formatCurrency(totalCash)}</td>
+          <td class="py-2.5 px-3 text-right">${formatCurrency(totalOnline)}</td>
+          <td class="py-2.5 px-3 text-right text-red-700">-${formatCurrency(totalExp)}</td>
+          <td class="py-2.5 px-3 text-right text-blue-900">${formatCurrency(totalNet)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function updateSalesField(index, field, value) {
+      appData.sales[index][field] = field === 'date' ? value : Number(value || 0);
+      saveData('Sales sheet recalculated & updated live!');
+    }
+
+    function updateMonthlyTarget(val) {
+      appData.monthlyTarget = Number(val || 0);
+      saveData('Monthly target updated live!');
+    }
+
+    function addSalesRow() {
+      const today = new Date().toISOString().split('T')[0];
+      appData.sales.push({ id: Date.now(), date: today, cash: 0, online: 0, expenses: 0 });
+      saveData('New sales entry row added!');
+    }
+
+    function deleteSalesRow(index) {
+      appData.sales.splice(index, 1);
+      saveData('Sales row deleted!');
+    }
+
+    function publishLiveNow() {
+      saveData('All changes published live to Firebase Cloud!');
+    }
+
+    // ==================== MANAGER SECURITY (PIN) ====================
+    function getSavedPin() {
+      return localStorage.getItem(PIN_KEY) || '1234';
+    }
+
+    function handleManagerAccess() {
+      if (isStaffQrOnlyMode) return;
+      if (isManagerUnlocked) {
+        lockManagerMode();
+        return;
+      }
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 100);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered === getSavedPin()) {
+        isManagerUnlocked = true;
+        closePinModal();
+        document.getElementById('staffViewSection').classList.add('hidden');
+        document.getElementById('managerViewSection').classList.remove('hidden');
+        document.getElementById('viewBadge').textContent = 'Manager Excel Mode (Unlocked)';
+        document.getElementById('viewBadge').className = 'inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 mb-1';
+        document.getElementById('modeToggleLabel').textContent = 'Lock Manager';
+        renderAll();
+        showToast('Manager Excel Panel unlocked!');
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function lockManagerMode() {
+      isManagerUnlocked = false;
+      switchToStaffView();
+      showToast('Manager Panel locked.');
+    }
+
+    function switchToStaffView() {
+      document.getElementById('managerViewSection').classList.add('hidden');
+      document.getElementById('staffViewSection').classList.remove('hidden');
+      document.getElementById('viewBadge').textContent = isStaffQrOnlyMode ? 'Staff QR View (Roster & Sales Only)' : 'Staff View (Read-Only)';
+      document.getElementById('viewBadge').className = 'inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 mb-1';
+      document.getElementById('modeToggleLabel').textContent = isManagerUnlocked ? 'Lock Manager' : 'Manager Login';
+      renderAll();
+    }
+
+    function openChangePinModal() {
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('changePinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newPinInput').focus(), 100);
+    }
+
+    function saveNewPin() {
+      const np = document.getElementById('newPinInput').value.trim();
+      if (np.length < 4) {
+        alert('Please enter at least 4 characters/digits for the new PIN.');
+        return;
+      }
+      localStorage.setItem(PIN_KEY, np);
+      document.getElementById('changePinModal').classList.add('hidden');
+      showToast('Manager security PIN updated!');
+    }
+
+    // ==================== EXCEL CSV EXPORT ====================
+    function exportToExcelCSV() {
+      let csv = 'FROZEN BOTTLE - TATA SHERWOOD - WEEKLY DUTY ROSTER
+';
+      csv += 'Staff Name,Role,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday
+';
+      appData.roster.forEach(r => {
+        csv += `"${r.name}","${r.role}","${r.mon}","${r.tue}","${r.wed}","${r.thu}","${r.fri}","${r.sat}","${r.sun}"
+`;
+      });
+
+      csv += '
+FROZEN BOTTLE - TATA SHERWOOD - MONTHLY SALES REPORT
+';
+      csv += 'Date,Cash Sales (Rs),Online/Card Sales (Rs),Expenses (Rs),Net Total (Rs)
+';
+      appData.sales.forEach(s => {
+        const net = (Number(s.cash) + Number(s.online)) - Number(s.expenses);
+        csv += `"${s.date}",${s.cash},${s.online},${s.expenses},${net}
+`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Frozen_Bottle_Tata_Sherwood_Roster_Sales_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Excel (.CSV) file downloaded!');
+    }
+
+    // ==================== QR SCANNER & GENERATOR ====================
+    function buildStaffQrUrl() {
+      try {
+        const u = new URL(window.location.href);
+        if (u.protocol === 'http:' || u.protocol === 'https:') {
+          u.searchParams.set('view', 'staff');
+          return u.toString();
+        }
+      } catch (_) {}
+      return 'https://bishaldas91274-a11y.github.io/?view=staff';
+    }
+
+    function openNoticeQrModal() {
+      document.getElementById('noticeQrModal').classList.remove('hidden');
+      const box = document.getElementById('qrcodeCanvas');
+      box.innerHTML = '';
+      new QRCode(box, {
+        text: buildStaffQrUrl(),
+        width: 170,
+        height: 170,
+        colorDark: '#1e3a8a',
+        colorLight: '#ffffff'
+      });
+    }
+
+    function openScannerModal() {
+      document.getElementById('scannerModal').classList.remove('hidden');
+      document.getElementById('scanResultBox').classList.add('hidden');
+      try {
+        html5QrScanner = new Html5Qrcode('qrReaderBox');
+        html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            handleQrDecoded(decodedText);
+          },
+          () => {}
+        ).catch(() => {
+          document.getElementById('qrReaderBox').innerHTML =
+            '<div class="p-4 text-center text-slate-300">Camera access unavailable or blocked in preview. Click <strong>Simulate Live QR Scan</strong> below to test Staff-Only QR mode.</div>';
+        });
+      } catch (e) {
+        document.getElementById('qrReaderBox').innerHTML =
+          '<div class="p-4 text-center text-slate-300">Click <strong>Simulate Live QR Scan</strong> below to test Staff-Only QR mode.</div>';
+      }
+    }
+
+    function closeScannerModal() {
+      if (html5QrScanner) {
+        html5QrScanner.stop().catch(() => {});
+        html5QrScanner = null;
+      }
+      document.getElementById('scannerModal').classList.add('hidden');
+    }
+
+    async function handleQrDecoded(decodedText) {
+      isStaffQrOnlyMode = true;
+      isManagerUnlocked = false;
+      await pullFromFirebase(true);
+      appData = normalizeData(loadLocalData());
+      switchToStaffView();
+      applyStaffQrOnlyRestrictions();
+      const resBox = document.getElementById('scanResultBox');
+      resBox.textContent = `Staff QR Verified! Showing Staff Duty Roster & Sales Report only (Updated: ${appData.lastUpdated}).`;
+      resBox.classList.remove('hidden');
+      setTimeout(() => {
+        closeScannerModal();
+        showToast('Staff View loaded (Roster & Sales only)!');
+      }, 1000);
+    }
+
+    function simulateQrScan() {
+      handleQrDecoded(buildStaffQrUrl());
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    // Initial Boot
+    checkStaffQrUrlParam();
+    renderAll();
+    pullFromFirebase(true);
+    startRealtimeStream();
+  </script>
+</body>
+</html>
